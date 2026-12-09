@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeShift — PHP to Python</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e17;--panel:#131b29;--line:#2a3750;--muted:#8fa0b8;--purple:#9c86ff;--green:#65dda4;--blue:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#1d2245 0,transparent 55%),var(--bg);color:#eef2fb;font:14px system-ui,Segoe UI,sans-serif}
+main{max-width:850px;margin:auto;padding:25px 16px 45px}
+
+header{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:2px;flex-wrap:wrap}
+.logo{display:grid;place-items:center;width:34px;height:34px;border:1px solid #6254a8;border-radius:10px;color:#b8aaff;font-size:22px}
+.brand{font-size:15px}
+.tag{margin-left:auto;border:1px solid var(--line);border-radius:30px;padding:6px 12px;color:#aab5c8;font-size:10px;letter-spacing:1px}
+.dev{padding:6px 12px;border-radius:30px;background:linear-gradient(135deg,#7662df,#a17bed);color:#fff;font-size:10px;font-weight:800;letter-spacing:.5px;box-shadow:0 2px 12px rgba(118,98,223,.4)}
+
+.hero{text-align:center;padding:62px 0 34px}
+.hero h1{font-size:clamp(44px,8vw,70px);letter-spacing:-3px;margin:0 0 10px;line-height:1}
+.hero h1 span{color:var(--purple)}
+.hero p{color:var(--muted);line-height:1.7;max-width:480px;margin:0 auto}
+.hero .line{display:inline-block;width:60px;height:2px;background:linear-gradient(90deg,transparent,var(--purple),transparent);margin:18px auto 0}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden;margin-bottom:17px;box-shadow:0 18px 55px #0005}
+.bar{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:1px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--purple)}
+.green{background:var(--green)}
+.bar label{margin-left:auto;color:#c5baff;cursor:pointer;border:1px solid #51477e;border-radius:7px;padding:7px 10px;letter-spacing:0;transition:.2s}
+.bar label:hover{background:#221d3d}
+
+textarea,pre{display:block;width:100%;min-height:250px;margin:0;padding:18px;background:#0c131f;color:#dce6f7;border:0;outline:0;resize:vertical;font:13px/1.8 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea::placeholder{color:#5f6d83}
+
+.foot{display:flex;justify-content:space-between;padding:9px 16px;color:#738199;font:10px ui-monospace,monospace;border-top:1px solid #222e40}
+
+button{cursor:pointer;border:0;border-radius:9px;font-weight:750;transition:.2s}
+.convert{margin:14px 16px 5px;width:calc(100% - 32px);padding:14px;color:white;background:linear-gradient(100deg,#7662df,#a17bed);font-size:14px;letter-spacing:.5px}
+.convert:hover:not(:disabled){filter:brightness(1.1)}
+.convert:disabled{opacity:.55;cursor:wait}
+
+.status{min-height:25px;padding:9px 16px 14px;color:#aab7ca;font-size:12px}
+.error{color:#ff929e}
+
+.actions{margin-left:auto;display:flex;gap:7px}
+.small{padding:8px 10px;background:#202d40;color:#dce5f4;border:1px solid #3b4a61;font-size:10px}
+.small:hover{background:#2a3a50}
+.download{background:#244333;color:#a6f0c5;border-color:#3c7255}
+.download:hover{background:#2d5540}
+.hidden{display:none}
+
+footer{text-align:center;color:#5a687f;font-size:10px;line-height:1.7;margin-top:26px}
+
+@media(max-width:560px){
+  .hero{padding:45px 0 28px}
+  .hero h1{letter-spacing:-2px}
+  .bar{padding:12px}
+  .actions{gap:4px}
+  .small{padding:7px}
+  .tag{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="logo">⟡</div>
+  <span class="brand">CODE<span style="color:#8fa0b8">SHIFT</span></span>
+  <span class="tag">PHP → PYTHON</span>
+  <span class="dev">⚡ DEV BY MUBIN BRO</span>
+</header>
+
+<section class="hero">
+  <h1>PHP <span>→</span> Python</h1>
+  <p>Paste your PHP code or upload a .php file and get clean, runnable Python 3.</p>
+  <div class="line"></div>
+</section>
+
+<section class="panel">
+  <div class="bar">
+    <i class="dot"></i> PHP SOURCE
+    <label for="file">＋ Upload .php</label>
+    <input id="file" type="file" accept=".php,text/plain" hidden>
+  </div>
+  <textarea id="source" spellcheck="false" placeholder="<?php&#10;$name = 'World';&#10;echo 'Hello, ' . $name;&#10;?>"></textarea>
+  <div class="foot"><span id="filename">No file selected</span><span id="count">0 characters</span></div>
+  <button class="convert" id="convert">Convert to Python　↗</button>
+  <div class="status" id="status" aria-live="polite"></div>
+</section>
+
+<section class="panel hidden" id="resultPanel">
+  <div class="bar">
+    <i class="dot green"></i> PYTHON OUTPUT
+    <div class="actions">
+      <button class="small" id="copy">Copy</button>
+      <button class="small download" id="download">↓ Download .py</button>
+    </div>
+  </div>
+  <pre id="output"></pre>
+  <div class="foot"><span>Python 3 source</span><span id="outCount"></span></div>
+</section>
+
+<footer>Review generated code before running in production.</footer>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  const TOKEN  = "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJBUy05QUdGWSIsImF1ZCI6ImFpLXNlZWsiLCJwcm92aWRlciI6InV1aWQiLCJpc3MiOiJhaS1zZWVrIiwiZXhwIjoyMTA2ODQwODY4LCJpYXQiOjE3OTE0ODA4Njh9.vWeKHIdjZDmhMak7EmU3Fc2kHIymppAGMfxbU_LdGKjFGpBxZ9RUilgnQDaoy2OWHs69OSbsFJnU9WGpEo8oJYurm8naFZZVSOcNXb1Kma3-uJq0xCDpaewyaXn46CQ_Bk70pht_bGGpsMfd4S4VTKDFXWKmGuwuCwCE-w4-Vwg";
+  const URL    = "https://ai-seek.thebetter.ai/v4/chat/send";
+  const MODEL  = "google/gemini-2.5-flash-lite";
+  const DEVICE = "appIdentifier=ai.chatbot.ask.chat.deep.seek.assistant.search.free;appVersion=2.9.5-26081987;deviceType=android;deviceCountry=EG;appCountry=eg;local=ar_EG;language=ar;timezone=Africa/Cairo;brand=realme;model=RMX3834;androidId=73d32fd6f618cf82";
+
+  const $ = id => document.getElementById(id);
+  let currentPython = '';
+
+  $('source').addEventListener('input', () => {
+    $('count').textContent = $('source').value.length.toLocaleString() + ' characters';
+  });
+
+  $('file').addEventListener('change', () => {
+    const f = $('file').files[0];
+    if (!f) return;
+    if (!f.name.toLowerCase().endsWith('.php')) {
+      setStatus('Please choose a .php file.', true); return;
+    }
+    $('filename').textContent = f.name;
+    const r = new FileReader();
+    r.onload = () => {
+      $('source').value = r.result;
+      $('count').textContent = $('source').value.length.toLocaleString() + ' characters';
+    };
+    r.readAsText(f);
+  });
+
+  function setStatus(msg, error) {
+    $('status').textContent = msg;
+    $('status').className = 'status' + (error ? ' error' : '');
+  }
+
+  function findText(x) {
+    if (typeof x === 'string') return x;
+    if (Array.isArray(x)) return x.map(findText).join('');
+    if (x && typeof x === 'object') {
+      for (const k of ['delta','message','content','text','output','response']) {
+        if (k in x) { const s = findText(x[k]); if (s) return s; }
+      }
+      if (Array.isArray(x.choices)) return x.choices.map(findText).join('');
+    }
+    return '';
+  }
+
+  function parseSSE(raw) {
+    let out = '';
+    for (const line of raw.split(/\r?\n/)) {
+      if (!line.startsWith('data:')) continue;
+      const d = line.slice(5).trim();
+      if (!d || d === '[DONE]') continue;
+      try { out += findText(JSON.parse(d)); } catch { out += d; }
+    }
+    return out;
+  }
+
+  $('convert').addEventListener('click', async () => {
+    const php = $('source').value.trim();
+    if (!php) { setStatus('Paste PHP code or upload a .php file first.', true); return; }
+    if (php.length > 1000000) { setStatus('Maximum input size is 1 MB.', true); return; }
+
+    const btn = $('convert');
+    btn.disabled = true;
+    btn.textContent = 'Converting…';
+    $('resultPanel').classList.add('hidden');
+    setStatus('Connecting…');
+
+    const prompt =
+`You are an expert PHP-to-Python migration assistant. Convert the following PHP source into equivalent, runnable Python 3 code. Preserve logic and behavior as closely as possible. Use standard library where practical. Do not execute the PHP. If exact equivalence is impossible, add concise Python comments explaining assumptions. Return ONLY complete Python source code, without Markdown fences or explanations.
+
+PHP SOURCE:
+${php}`;
+
+    const rid = () => crypto.randomUUID().replace(/-/g,'').slice(0,12);
+    const payload = {
+      sessionId: '01a12220-ee50-7f06-9b41-6bf782650259',
+      userMessageId: '0192a1b2-c3d4-e5f6-7890-' + rid(),
+      aiMessageId:   '0192a1b2-c3d4-e5f6-7890-' + rid(),
+      model: MODEL,
+      text: prompt,
+      restrictedType: 'FREE_USER',
+      sessionType: 'NORMAL'
+    };
+
+    const headers = {
+      'x-app-id': 'ai-seek',
+      'x-device-info': DEVICE,
+      'accept': 'text/event-stream',
+      'x-access-token': TOKEN,
+      'content-type': 'application/json'
+    };
+
+    try {
+      const res = await fetch(URL, { method:'POST', headers, body: JSON.stringify(payload) });
+      if (!res.ok) {
+        const t = await res.text();
+        throw new Error(`HTTP ${res.status}: ${t.slice(0,240)}`);
+      }
+      const raw = await res.text();
+      let answer = parseSSE(raw);
+
+      if (!answer) {
+        const plain = raw.trim();
+        if (plain) throw new Error('Service response: ' + plain.slice(0,500));
+        throw new Error('Empty response.');
+      }
+
+      answer = answer.replace(/^\s*```(?:python|py)?\s*/i,'').replace(/\s*```\s*$/,'').trim();
+      if (/^bad\s*request$/i.test(answer) || /^error\b/i.test(answer)) {
+        throw new Error('Request rejected: ' + answer);
+      }
+
+      currentPython = answer;
+      $('output').textContent = answer;
+      $('outCount').textContent = answer.length.toLocaleString() + ' characters';
+      $('resultPanel').classList.remove('hidden');
+      setStatus('Conversion complete. Review the code before running it.');
+      $('resultPanel').scrollIntoView({behavior:'smooth'});
+    } catch (e) {
+      let msg = e.message;
+      if (msg === 'Failed to fetch' || /CORS|NetworkError/i.test(msg)) {
+        msg = 'Could not reach the service. Please try again later.';
+      }
+      setStatus(msg, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Convert to Python　↗';
+    }
+  });
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(currentPython);
+      $('copy').textContent = 'Copied!';
+      setTimeout(() => $('copy').textContent = 'Copy', 1200);
+    } catch {
+      setStatus('Clipboard access unavailable. Select and copy the code manually.', true);
+    }
+  });
+
+  $('download').addEventListener('click', () => {
+    const blob = new Blob([currentPython], {type:'text/x-python;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'converted.py'; a.click();
+    URL.revokeObjectURL(url);
+  });
+})();
+</script>
+</body>
+  </html>
